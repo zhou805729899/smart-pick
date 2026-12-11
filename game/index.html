@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>智能选号 · 生肖玄机</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="zodiac-ring"></div>
+  <div id="app">
+    <div class="top">
+      <div class="top-h">
+        <div class="logo">智能选号 · 生肖玄机<i>SMART PICK · 四十九球 · 六正一特</i></div>
+        <div class="sub" id="anaYear"></div>
+      </div>
+    </div>
+
+    <div class="body">
+      <!-- 首页 -->
+      <div id="pg-home" class="pg hid">
+        <div class="kjcard" id="kjCard">
+          <div class="kj-top">
+            <div class="kj-title">🎰 <b>今日开奖</b></div>
+            <button class="kj-refresh" id="btnKjRefresh">⟳ 刷新</button>
+          </div>
+          <div class="kj-issue">第 <b id="kjIssue">--</b> 期 <span id="kjStatus" class="kj-st">连接中…</span></div>
+          <div class="kj-balls" id="kjBalls">
+            <div class="kball"><b>正</b></div><div class="kball"><b>在</b></div><div class="kball"><b>加</b></div><div class="kball"><b>载</b></div><div class="kball"><b>中</b></div><div class="kball"><b>…</b></div>
+            <div class="kball te"><b>中</b></div>
+          </div>
+          <div class="kj-foot" id="kjNext">等待数据…</div>
+        </div>
+
+        <div class="cd" id="consCard">
+          <div class="cd-t">站内共识 · 最优推荐 <span class="dim" id="consIssue"></span></div>
+          <div id="consBest" class="dim">正在聚合 14 路站内分析…</div>
+          <button class="bn vio" id="btnConsPick" style="width:100%;margin-top:10px">🧠 按共识摇一注</button>
+        </div>
+
+        <div class="cd">
+          <div class="cd-t">快捷入口</div>
+          <div class="jump-grid">
+            <div class="jp" onclick="tab('pick')"><b>🎯 智能摇号</b><span>6种模式</span></div>
+            <div class="jp" onclick="tab('ana')"><b>📊 数据分析</b><span>走势/冷热/遗漏</span></div>
+            <div class="jp" onclick="tab('ref')"><b>🧠 全站分析</b><span>码报共识</span></div>
+            <div class="jp" onclick="tab('more')"><b>📜 历史记录</b><span>全年数据</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 选号 -->
+      <div id="pg-pick" class="pg hid">
+        <div class="cd">
+          <div class="cd-t">年份 · 本命年自动变图</div>
+          <div class="year-r">
+            <button id="btnPrevY">◀</button>
+            <input id="yearIn" type="number" value="2026">
+            <button id="btnNextY">▶</button>
+            <div id="benTag"></div>
+          </div>
+          <div class="dim">本命年生肖占 5 个号，其余各 4 个。换年份自动重排。</div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">选号模式</div>
+          <div class="modes">
+            <div class="md on" data-m="smart">🧠 智能</div>
+            <div class="md" data-m="hot">🔥 追热</div>
+            <div class="md" data-m="cold">🧊 搏冷</div>
+            <div class="md" data-m="zodiac">🐴 生肖</div>
+            <div class="md" data-m="te">🎯 特码专精</div>
+            <div class="md" data-m="custom">⚙️ 自定义</div>
+          </div>
+          <div class="dim" id="modeTip">智能：频率/遗漏/邻号/周期/尾数/大小 加权摇出，不是纯随机。</div>
+          <div id="custBox" class="hid">
+            <div class="sec">正码偏好生肖</div>
+            <div id="mustZ"></div>
+            <div class="sec">必含号码（逗号隔开）</div>
+            <div class="inr"><input id="mustN" placeholder="如: 1,13,25"></div>
+            <div class="sec">特码生肖</div>
+            <div id="teZ"></div>
+            <div class="sec">指定特码（留空则智能）</div>
+            <div class="inr"><input id="teMust" type="number" placeholder="1-49"></div>
+          </div>
+          <div class="cnt-r">
+            <span class="dim">注数</span>
+            <input id="cntIn" type="number" value="5" min="1" max="10">
+            <span class="dim">每注 6 正码 + 1 特码</span>
+          </div>
+          <button class="big" id="btnPick">开 始 摇 号</button>
+          <button class="bn vio" id="btnSitePick" style="width:100%;margin-top:10px">🧠 按全站码报分析选号</button>
+          <div class="dim" style="margin-top:6px" id="sitePickTip">聚合参考站杀号+推荐投票，与本地AI融合出注</div>
+        </div>
+        <div id="pickR"></div>
+      </div>
+
+      <!-- 分析 -->
+      <div id="pg-ana" class="pg hid">
+        <div class="cd">
+          <div class="cd-t">特码走势</div>
+          <canvas id="teSpark"></canvas>
+          <div class="kv" style="margin-top:10px">
+            <div class="kc"><b id="anaLastT"></b><span>上期特码</span></div>
+            <div class="kc"><b id="anaAvg"></b><span>特码均值</span></div>
+            <div class="kc"><b id="anaStd"></b><span>波动 σ</span></div>
+            <div class="kc"><b id="anaBig"></b><span>大号占比</span></div>
+            <div class="kc"><b id="anaOdd"></b><span>奇数占比</span></div>
+            <div class="kc"><b id="anaPri"></b><span>质数占比</span></div>
+          </div>
+          <div class="dim" style="margin-top:8px">区间分布</div>
+          <div class="zone"><div class="z1" id="z1">小</div><div class="z2" id="z2">中</div><div class="z3" id="z3">大</div></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">智能解读</div>
+          <div class="dim" id="aiSay"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">AI 特码推荐 TOP12</div>
+          <div id="teRank"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">生肖热度</div>
+          <div id="zRank"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">冷热号</div>
+          <div class="dim" style="margin:4px 0">热号</div>
+          <div class="tags" id="hotL"></div>
+          <div class="dim" style="margin:10px 0 4px">冷号（特码遗漏）</div>
+          <div class="tags" id="coldL"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">尾数分布</div>
+          <div id="tailC"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">49 号遗漏图 <span class="dim">红=热 蓝=冷</span></div>
+          <div id="missGrid"></div>
+        </div>
+      </div>
+
+      <!-- 站内分析 -->
+      <div id="pg-ref" class="pg hid">
+        <div class="cd">
+          <div class="cd-t">全站分析同步 <button class="bn" id="btnRefRefresh" style="float:right;padding:4px 12px;font-size:11px">⟳ 同步</button></div>
+          <div class="dim" id="refStatus">未同步</div>
+          <div class="dim" style="margin-top:6px">聚合参考站 14 路码报分析：杀头/杀波/杀肖尾/三期尾/两期肖/五期码/王牌八码/五波准头，交叉投票得出共识。</div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">共识最优 TOP12 <span class="dim" id="consIssue2"></span></div>
+          <div id="refRank" class="dim">加载中…</div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">今日杀号（共识剔除）</div>
+          <div id="refKills" class="dim"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">各路观点明细</div>
+          <div id="refDetail" class="dim"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">高手榜 · 最新</div>
+          <div id="refGsb" class="dim"></div>
+        </div>
+      </div>
+
+      <!-- 更多 -->
+      <div id="pg-more" class="pg hid">
+        <div class="in-add">
+          <div class="cd-t">录入新一期</div>
+          <div class="inr"><input id="inQ" placeholder="期号，如 327"></div>
+          <div class="inr"><input id="inNums" placeholder="6个正码，逗号隔开"></div>
+          <div class="inr"><input id="inTe" type="number" placeholder="特码 1-49"></div>
+          <button class="bn main" id="btnAdd" style="width:100%">录入本期</button>
+        </div>
+        <div id="histL"></div>
+        <div class="cd">
+          <div class="cd-t">生肖属相图</div>
+          <div class="dim" id="mapBen"></div>
+          <div id="mapL" style="margin-top:8px"></div>
+        </div>
+        <div class="cd">
+          <div class="cd-t">数据管理</div>
+          <div class="dim">历史期数：<b id="setN" style="color:var(--cy2)"></b> · 已生成注数：<b id="setP" style="color:var(--cy2)"></b></div>
+          <div class="btnrow">
+            <button class="br ok" id="btnWipeH">恢复默认历史</button>
+            <button class="br wa" id="btnWipeA">清空全部</button>
+          </div>
+          <div class="dim" style="margin-top:8px">仅供娱乐研究，不构成投注建议。数据存本地。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tb on" data-t="home"><span class="ic">🏠</span>首页</div>
+      <div class="tb" data-t="pick"><span class="ic">🎯</span>选号</div>
+      <div class="tb" data-t="ana"><span class="ic">📊</span>分析</div>
+      <div class="tb" data-t="ref"><span class="ic">🧠</span>全站</div>
+      <div class="tb" data-t="more"><span class="ic">⚙️</span>更多</div>
+    </div>
+  </div>
+  <div id="toasts"></div>
+  <script src="js/history.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/refsrc.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# ---- Android 构建产物 ----
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+*.apk.idsig
+
+# ---- 签名文件（不要把密钥和密码传上 GitHub）----
+*.keystore
+*.jks
+android/keystore.properties
+
+# ---- 本地产物 / 交付物 ----
+artifacts/
+*.apk
+*.aab
+
+# ---- 编辑器 / 系统 ----
+.openclaw/
+.DS_Store
+Thumbs.db
+*.iml
+.idea/
+.vscode/
